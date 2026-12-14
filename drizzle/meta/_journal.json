@@ -8,6 +8,13 @@
       "when": 1797235895906,
       "tag": "0000_fat_gargoyle",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797250732159,
+      "tag": "0001_loud_maddog",
+      "breakpoints": true
     }
   ]
 }
