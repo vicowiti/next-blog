@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 const BlogPage = async ({ params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params;
 
-  const blog = getSingleBlog(Number(id));
+  const blog = await getSingleBlog(Number(id));
 
   if (!blog) {
     return notFound();

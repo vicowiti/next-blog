@@ -1,3 +1,7 @@
+import { db } from "@/db";
+import { blog } from "@/db/schema";
+import { eq } from "drizzle-orm";
+
 const blogs = [
   {
     id: 1,
@@ -15,34 +19,40 @@ const blogs = [
   },
 ];
 
-let lastId = 1;
-
-export const getBlogs = () => {
-  return blogs;
+export const getBlogs = async () => {
+  return db.query.blog.findMany();
 };
 
-export const getFilteredBlogs = (term: string) => {
-  return blogs.filter((blog) => blog.title.includes(term));
+export const getFilteredBlogs = async (term: string) => {
+  return db.query.blog.findMany({
+    where: (blog, { ilike }) => ilike(blog.title, `%${term}%`),
+  });
 };
 
-export const addBlog = (title: string, author: string, url: string) => {
+export const addBlog = async (title: string, author: string, url: string) => {
   const newBlog = {
-    id: ++lastId,
     title,
     author,
     url,
     likes: 0,
   };
-  blogs.push(newBlog);
+
+  await db.insert(blog).values(newBlog);
 };
 
-export const getSingleBlog = (id: number) => {
-  return blogs.find((blog) => blog.id === id);
+export const getSingleBlog = async (id: number) => {
+  return db.query.blog.findFirst({
+    where: eq(blog.id, id),
+  });
 };
 
-export const likeBlog = (id: number) => {
-  const blog = blogs.find((blog) => blog.id === id);
-  if (blog) {
-    blog.likes += 1;
+export const likeBlog = async (id: number) => {
+  const blog1 = await getSingleBlog(id);
+
+  if (blog1) {
+    await db
+      .update(blog)
+      .set({ likes: blog1.likes + 1 })
+      .where(eq(blog.id, id));
   }
 };
